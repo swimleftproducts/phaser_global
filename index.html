@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Phaser Bare Bones</title>
+  <style>
+    body {
+      margin: 0;
+      background: #222;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Phaser CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.js"></script>
+
+  <script type="module">
+    class MyGameScene extends Phaser.Scene {
+      constructor() {
+        super('MyGameScene');
+      }
+
+      create() {
+        const { width, height } = this.scale;
+
+        // Store box as an object with state
+        this.box = this.add.rectangle(
+          width / 2,
+          height / 2,
+          50,
+          50,
+          0xff0000
+        );
+
+        // Motion state
+        this.velocityY = 0;
+        this.gravity = 1200;      // px / s^2
+        this.bounceVelocity = -500;
+        this.floorY = height - 50;
+      }
+
+      update(time, delta) {
+        const dt = delta / 1000; // ms → seconds
+
+        // Apply gravity
+        this.velocityY += this.gravity * dt;
+        this.box.y += this.velocityY * dt;
+
+        // Hit "floor"
+        if (this.box.y >= this.floorY) {
+          this.box.y = this.floorY;
+          this.velocityY = this.bounceVelocity;
+        }
+      }
+    }
+
+    class MyGame extends Phaser.Game {
+      constructor() {
+        super({
+          type: Phaser.AUTO,
+          width: 600,
+          height: 600,
+          backgroundColor: '#1e1e1e',
+          scene: MyGameScene
+        });
+      }
+    }
+
+    // Expose for console inspection
+    window.game = new MyGame();
+
+    // example:
+    // in the console type 
+    // game.scene.scenes[0].box.fillColor
+    // to see the color of the box
+    // you can also dynamically change the color in the console
+  </script>
+
+</body>
+</html>
